@@ -1,0 +1,41 @@
+name: Compilar Celestial
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Desempaquetar celestial.zip (si existe)
+        run: |
+          if [ -f celestial.zip ]; then
+            unzip -o celestial.zip -x '.github/*'
+            rm celestial.zip
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "Desempaquetar el codigo de Celestial"
+            git push
+          fi
+
+      - name: Instalar herramientas de Android
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq android-sdk-platform-23 aapt apksigner zipalign dalvik-exchange libandroid-json-org-java
+
+      - name: Compilar y probar
+        run: BUILD_NUMBER=${{ github.run_number }} bash build.sh
+
+      - name: Publicar APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: Celestial-Client-APK
+          path: out/*.apk
+          if-no-files-found: error
