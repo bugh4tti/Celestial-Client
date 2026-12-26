@@ -2,6 +2,7 @@
 <resources>
     <color name="cyan">#00D9FF</color>
     <color name="night">#061629</color>
+    <color name="icon_bg">#060A13</color>
     <style name="Celestial" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:colorAccent">@color/cyan</item>
         <item name="android:windowBackground">@color/night</item>

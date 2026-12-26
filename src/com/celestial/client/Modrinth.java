@@ -17,15 +17,15 @@ import java.util.List;
 /** Cliente minimo de la API oficial v2 de Modrinth. */
 final class Modrinth {
     static final String BASE = "https://api.modrinth.com/v2";
-    static final String USER_AGENT = "Celestial-Client/0.1.0 (Android)";
+    static final String USER_AGENT = "Celestial-Client/0.2.0 (Android)";
 
     static final class Project {
-        String id, title, description;
+        String id, title, description, iconUrl;
         long downloads;
     }
 
     static final class Version {
-        String name, number, fileName, fileUrl;
+        String name, number, type, fileName, fileUrl;
         final List<String> requiredProjects = new ArrayList<String>();
     }
 
@@ -56,9 +56,45 @@ final class Modrinth {
             p.title = hit.getString("title");
             p.description = hit.optString("description");
             p.downloads = hit.optLong("downloads");
+            p.iconUrl = hit.isNull("icon_url") ? "" : hit.optString("icon_url");
             out.add(p);
         }
         return out;
+    }
+
+    /** Direccion para pedir varios proyectos a la vez (acepta id o slug). */
+    static String projectsUrl(List<String> ids) {
+        JSONArray array = new JSONArray();
+        for (String id : ids) array.put(id);
+        return BASE + "/projects?ids=" + encode(array.toString());
+    }
+
+    static List<Project> parseProjects(String json) throws JSONException {
+        JSONArray array = new JSONArray(json);
+        List<Project> out = new ArrayList<Project>();
+        for (int i = 0; i < array.length(); i++) {
+            JSONObject item = array.getJSONObject(i);
+            Project p = new Project();
+            p.id = item.getString("id");
+            p.title = item.getString("title");
+            p.description = item.optString("description");
+            p.downloads = item.optLong("downloads");
+            p.iconUrl = item.isNull("icon_url") ? "" : item.optString("icon_url");
+            out.add(p);
+        }
+        return out;
+    }
+
+    /** La version estable mas nueva (la API las entrega de nueva a vieja); -1 si no hay. */
+    static int recommendedIndex(List<Version> versions) {
+        for (int i = 0; i < versions.size(); i++) {
+            if ("release".equals(versions.get(i).type)) return i;
+        }
+        return -1;
+    }
+
+    static String translateUrl(String text) {
+        return "https://translate.google.com/?sl=auto&tl=es&op=translate&text=" + encode(text);
     }
 
     static List<Version> parseVersions(String json) throws JSONException {
@@ -75,6 +111,7 @@ final class Modrinth {
             Version v = new Version();
             v.name = item.optString("name");
             v.number = item.optString("version_number");
+            v.type = item.optString("version_type");
             v.fileName = file.getString("filename");
             v.fileUrl = file.getString("url");
             JSONArray deps = item.optJSONArray("dependencies");
@@ -96,7 +133,7 @@ final class Modrinth {
         c.setReadTimeout(20000);
         try {
             int code = c.getResponseCode();
-            if (code != 200) throw new IOException("Modrinth respondio HTTP " + code);
+            if (code != 200) throw new IOException("Modrinth respondió HTTP " + code);
             InputStream in = c.getInputStream();
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();
             byte[] buffer = new byte[8192];

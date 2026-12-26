@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 ANDROID_JAR=/usr/lib/android-sdk/platforms/android-23/android.jar
-VERSION_NAME=0.1.0
+VERSION_NAME=0.2.0
 VERSION_CODE="${BUILD_NUMBER:-1}"
 
 rm -rf build && mkdir -p build/gen build/classes build/test out
@@ -12,7 +12,7 @@ rm -rf build && mkdir -p build/gen build/classes build/test out
 aapt package -f -m -J build/gen -M AndroidManifest.xml -S res -I "$ANDROID_JAR" \
   --min-sdk-version 26 --target-sdk-version 34 \
   --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" \
-  -F build/base.apk
+  -A assets -F build/base.apk
 
 javac --release 8 -encoding UTF-8 -cp "$ANDROID_JAR" -d build/classes \
   $(find src build/gen -name '*.java')

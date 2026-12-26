@@ -28,6 +28,15 @@ public class ModrinthTest {
                 + "{\"project_id\":null,\"dependency_type\":\"required\"}]}]");
         check(versions.get(0).fileName.equals("mod.jar"), "archivo principal");
         check(versions.get(0).requiredProjects.size() == 1, "dependencias obligatorias");
+        List<Modrinth.Project> many = Modrinth.parseProjects(
+                "[{\"id\":\"AAA\",\"title\":\"Mod\",\"icon_url\":null},"
+                + "{\"id\":\"BBB\",\"title\":\"Otro\",\"icon_url\":\"https://x/i.png\"}]");
+        check(many.get(0).iconUrl.equals("") && many.get(1).iconUrl.endsWith("i.png"), "iconos");
+        check(Modrinth.projectsUrl(java.util.Arrays.asList("sodium")).contains("ids=%5B%22sodium%22%5D"), "varios proyectos");
+        List<Modrinth.Version> mixed = Modrinth.parseVersions(
+                "[{\"version_type\":\"beta\",\"files\":[{\"filename\":\"a\",\"url\":\"u\"}]},"
+                + "{\"version_type\":\"release\",\"files\":[{\"filename\":\"b\",\"url\":\"u\"}]}]");
+        check(Modrinth.recommendedIndex(mixed) == 1, "recomendada");
         System.out.println("Pruebas OK");
     }
 }

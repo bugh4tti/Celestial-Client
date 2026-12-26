@@ -7,7 +7,7 @@
 
     <application
         android:label="Celestial Client"
-        android:icon="@drawable/logo"
+        android:icon="@mipmap/ic_launcher"
         android:theme="@style/Celestial"
         android:allowBackup="true">
         <activity
