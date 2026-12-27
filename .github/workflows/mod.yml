@@ -35,11 +35,6 @@ jobs:
           shots=$(find . -name '*.png' -path '*screenshots*' | sort)
           echo "$shots"
           test "$(echo "$shots" | grep -c .)" -ge 5
-      - name: TEMPORAL ver capturas
-        run: |
-          sudo apt-get install -y imagemagick fonts-dejavu-core >/dev/null
-          montage -label '%t' $(find . -name '*.png' -path '*screenshots*' | sort) -tile 2x -geometry 640x+4+4 -quality 70 /tmp/m.jpg
-          echo "B64START"; base64 -w 4000 /tmp/m.jpg | sed 's/^/B64:/'; echo "B64END"
       - name: Subir capturas y registros
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
@@ -54,3 +49,7 @@ jobs:
         with:
           name: Celestial-HUD-1.21.9
           path: mod/build/libs/celestial-hud-*.jar
+      - name: TEMPORAL sacar jar
+        run: |
+          base64 -w 4000 $(ls build/libs/celestial-hud-*.jar | grep -v sources) | sed 's/^/B64:/'
+          sha256sum build/libs/*.jar
