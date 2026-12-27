@@ -50,7 +50,7 @@ final class VersionsScreen {
         if (view == null) {
             LinearLayout page = app.column();
             page.addView(app.title("Versiones", 28, Color.WHITE));
-            page.addView(app.text("Archivos oficiales de Mojang. Esta versión de Celestial todavía no abre el juego.",
+            page.addView(app.text("Toca una versión para instalarla con Fabric o sin mods. Forge y NeoForge necesitan el motor Java, que aún no está. El juego todavía no se abre.",
                     13, Color.LTGRAY));
             filter = app.field("Filtrar (ej. 1.20)", "");
             filter.addTextChangedListener(new TextWatcher() {
@@ -126,7 +126,11 @@ final class VersionsScreen {
     }
 
     private void addRow(final Installer.Entry entry, String note) {
-        if (installer.isInstalled(entry.id) && note.length() > 0 && !note.equals("Instalada")) note += " · Instalada";
+        boolean installed = installer.isInstalled(entry.id);
+        if (note.equals("Instalada")) note = "";
+        if (installed) {
+            note += (note.length() == 0 ? "" : " · ") + (installer.hasFabric(entry.id) ? "Instalada + Fabric" : "Instalada");
+        }
         String label = "Minecraft " + entry.id + (note.length() == 0 ? "" : "   " + note);
         list.addView(app.button(label, false, new View.OnClickListener() {
             @Override public void onClick(View v) { choose(entry); }
@@ -135,31 +139,35 @@ final class VersionsScreen {
 
     private void choose(final Installer.Entry entry) {
         if (busy) { app.toast("Espera a que termine la descarga actual."); return; }
-        if (installer.isInstalled(entry.id)) {
-            new AlertDialog.Builder(app)
-                    .setTitle("Minecraft " + entry.id)
-                    .setMessage("Ya está instalada.")
-                    .setPositiveButton("Cerrar", null)
-                    .setNeutralButton("Verificar", new DialogInterface.OnClickListener() {
-                        @Override public void onClick(DialogInterface d, int which) { prepare(entry); }
-                    })
-                    .setNegativeButton("Borrar", new DialogInterface.OnClickListener() {
-                        @Override public void onClick(DialogInterface d, int which) {
-                            try {
-                                installer.delete(entry.id);
-                                app.toast("Versión borrada. Los recursos compartidos se conservan.");
-                            } catch (Exception e) {
-                                app.toast(e.getMessage());
-                            }
-                            render();
-                        }
-                    }).show();
-        } else {
-            prepare(entry);
-        }
+        final boolean installed = installer.isInstalled(entry.id);
+        List<String> options = new ArrayList<String>();
+        options.add(installer.hasFabric(entry.id) ? "Verificar o actualizar Fabric" : "Instalar con Fabric");
+        options.add(installed ? "Verificar Vanilla" : "Instalar Vanilla (sin mods)");
+        if (installed) options.add("Borrar");
+        new AlertDialog.Builder(app)
+                .setTitle("Minecraft " + entry.id)
+                .setItems(options.toArray(new String[0]), new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int which) {
+                        if (which == 0) prepare(entry, true);
+                        else if (which == 1) prepare(entry, false);
+                        else delete(entry);
+                    }
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
     }
 
-    private void prepare(final Installer.Entry entry) {
+    private void delete(Installer.Entry entry) {
+        try {
+            installer.delete(entry.id);
+            app.toast("Versión borrada. Los recursos compartidos se conservan.");
+        } catch (Exception e) {
+            app.toast(e.getMessage());
+        }
+        render();
+    }
+
+    private void prepare(final Installer.Entry entry, final boolean fabric) {
         busy = true;
         list.removeAllViews();
         list.addView(app.text("Calculando el tamaño de " + entry.id + "…", 15, Color.WHITE));
@@ -167,6 +175,7 @@ final class VersionsScreen {
             @Override public void run() {
                 try {
                     final Installer.Plan plan = installer.plan(entry);
+                    if (fabric) installer.addFabric(plan);
                     final long pending = Installer.pendingBytes(plan);
                     ui.post(new Runnable() {
                         @Override public void run() { confirm(plan, pending); }
@@ -184,7 +193,7 @@ final class VersionsScreen {
             return;
         }
         list.removeAllViews();
-        list.addView(app.title("Minecraft " + plan.id, 22, Color.WHITE));
+        list.addView(app.title("Minecraft " + plan.id + (plan.fabricId != null ? " + Fabric" : ""), 22, Color.WHITE));
         list.addView(app.text("Java " + plan.javaVersion + " · " + plan.items.size() + " archivos · faltan "
                 + megabytes(pending) + ". Mejor con wifi y la app abierta.", 14, Color.WHITE));
         list.addView(app.button("Descargar", true, new View.OnClickListener() {

@@ -29,6 +29,8 @@ final class Installer {
     static final String MANIFEST_URL = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
     static final String ASSETS_URL = "https://resources.download.minecraft.net/";
 
+    static final String FABRIC_URL = "https://meta.fabricmc.net/v2/versions/loader/";
+
     static final class Entry {
         String id, type, url, sha1;
     }
@@ -47,7 +49,7 @@ final class Installer {
     }
 
     static final class Plan {
-        String id;
+        String id, fabricId;
         int javaVersion;
         long totalBytes;
         final List<Item> items = new ArrayList<Item>();
@@ -60,12 +62,14 @@ final class Installer {
 
     private final File root;
     private final String assetsUrl;
+    private final String fabricUrl;
 
     Installer(File root) {
-        this(root, ASSETS_URL);
+        this(root, ASSETS_URL, FABRIC_URL);
     }
 
-    Installer(File root, String assetsUrl) {
+    Installer(File root, String assetsUrl, String fabricUrl) {
+        this.fabricUrl = fabricUrl;
         this.root = root;
         this.assetsUrl = assetsUrl;
     }
@@ -131,11 +135,77 @@ final class Installer {
         return plan;
     }
 
+    /** Agrega a un plan de Minecraft las bibliotecas de la version estable mas nueva de Fabric Loader. */
+    void addFabric(Plan plan) throws IOException, JSONException {
+        if (!plan.id.matches("[0-9A-Za-z._-]+")) throw new IOException("Versión no válida");
+        JSONArray loaders = new JSONArray(Modrinth.get(fabricUrl + plan.id));
+        String loader = null;
+        for (int i = 0; i < loaders.length() && loader == null; i++) {
+            JSONObject candidate = loaders.getJSONObject(i).getJSONObject("loader");
+            if (candidate.optBoolean("stable")) loader = candidate.getString("version");
+        }
+        if (loader == null) throw new IOException("Fabric no está disponible para " + plan.id);
+        if (!loader.matches("[0-9A-Za-z.+_-]+")) throw new IOException("Fabric Loader no válido");
+
+        String fabricId = "fabric-loader-" + loader + "-" + plan.id;
+        String json = Modrinth.get(fabricUrl + plan.id + "/" + loader + "/profile/json");
+        File profile = inside(new File(root, "versions"), fabricId + "/" + fabricId + ".json");
+        if (!profile.getParentFile().isDirectory() && !profile.getParentFile().mkdirs()) {
+            throw new IOException("No se pudo crear la carpeta de Fabric");
+        }
+        write(profile, json);
+
+        JSONArray libraries = new JSONObject(json).getJSONArray("libraries");
+        for (int i = 0; i < libraries.length(); i++) {
+            JSONObject library = libraries.getJSONObject(i);
+            String path = mavenPath(library.getString("name"));
+            String base = library.getString("url");
+            String url = base + (base.endsWith("/") ? "" : "/") + path;
+            String sha1 = library.optString("sha1");
+            // Si el perfil no trae el SHA-1, el repositorio Maven lo publica junto al archivo.
+            if (sha1.length() == 0) sha1 = Modrinth.get(url + ".sha1").trim();
+            if (!sha1.matches("[0-9a-f]{40}")) throw new IOException("SHA-1 no válido de " + path);
+            Item item = new Item(url, sha1, library.optLong("size", -1),
+                    inside(new File(root, "libraries"), path));
+            plan.items.add(item);
+            plan.totalBytes += Math.max(0, item.size);
+        }
+        plan.fabricId = fabricId;
+    }
+
+    /** "grupo:artefacto:version" se guarda como grupo/artefacto/version/artefacto-version.jar */
+    static String mavenPath(String name) throws IOException {
+        String[] p = name.split(":");
+        if (p.length < 3) throw new IOException("Biblioteca no válida: " + name);
+        String classifier = p.length > 3 ? "-" + p[3] : "";
+        return p[0].replace('.', '/') + "/" + p[1] + "/" + p[2] + "/" + p[1] + "-" + p[2] + classifier + ".jar";
+    }
+
+    boolean hasFabric(String gameVersion) {
+        for (File folder : fabricFolders(gameVersion)) {
+            if (new File(folder, "completo").isFile()) return true;
+        }
+        return false;
+    }
+
+    private List<File> fabricFolders(String gameVersion) {
+        List<File> out = new ArrayList<File>();
+        File[] folders = new File(root, "versions").listFiles();
+        for (int i = 0; folders != null && i < folders.length; i++) {
+            String name = folders[i].getName();
+            // El nombre es fabric-loader-<loader>-<juego>; el loader no contiene guiones.
+            if (!name.startsWith("fabric-loader-")) continue;
+            String rest = name.substring("fabric-loader-".length());
+            if (rest.substring(rest.indexOf('-') + 1).equals(gameVersion)) out.add(folders[i]);
+        }
+        return out;
+    }
+
     /** Bytes que faltan por descargar (lo que ya existe con el mismo tamano no cuenta). */
     static long pendingBytes(Plan plan) {
         long total = 0;
         for (Item item : plan.items) {
-            if (!item.file.isFile() || item.file.length() != item.size) total += Math.max(0, item.size);
+            if (!item.file.isFile() || (item.size >= 0 && item.file.length() != item.size)) total += Math.max(0, item.size);
         }
         return total;
     }
@@ -164,6 +234,7 @@ final class Installer {
             }
             if (progress.cancelled()) throw new InterruptedException("Descarga cancelada");
             write(marker(plan.id), "ok");
+            if (plan.fabricId != null) write(marker(plan.fabricId), "ok");
         } finally {
             pool.shutdownNow();
         }
@@ -176,6 +247,11 @@ final class Installer {
     /** Borra la carpeta de la version; bibliotecas y recursos se comparten y se conservan. */
     void delete(String id) throws IOException {
         File folder = inside(new File(root, "versions"), id);
+        for (File fabric : fabricFolders(id)) deleteFolder(fabric);
+        deleteFolder(folder);
+    }
+
+    private static void deleteFolder(File folder) throws IOException {
         File[] files = folder.listFiles();
         for (int i = 0; files != null && i < files.length; i++) {
             if (!files[i].delete()) throw new IOException("No se pudo borrar " + files[i].getName());

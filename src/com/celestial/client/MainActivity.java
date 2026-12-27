@@ -111,10 +111,11 @@ public class MainActivity extends Activity {
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.drawable.logo_home);
         page.addView(logo, new LinearLayout.LayoutParams(dp(220), dp(220)));
-        page.addView(centered(title("CELESTIAL", 34, Color.WHITE)));
-        TextView second = title("CLIENT", 26, CYAN);
-        second.setLetterSpacing(0.35f);
-        page.addView(centered(second));
+        ImageView name = new ImageView(this);
+        name.setImageResource(R.drawable.logo_title);
+        name.setContentDescription("Celestial Client");
+        name.setAdjustViewBounds(true);
+        page.addView(name, new LinearLayout.LayoutParams(dp(300), ViewGroup.LayoutParams.WRAP_CONTENT));
         page.addView(button("Versiones de Minecraft", true, new View.OnClickListener() {
             @Override public void onClick(View v) {
                 if (versionsScreen == null) versionsScreen = new VersionsScreen(MainActivity.this);
@@ -124,7 +125,7 @@ public class MainActivity extends Activity {
         page.addView(button("Explorar mods", false, new View.OnClickListener() {
             @Override public void onClick(View v) { openSearch(); }
         }));
-        page.addView(centered(text("Versión 0.3.0 · Todavía no abre Minecraft", 13, MUTED)));
+        page.addView(centered(text("Versión 0.4.0 · Todavía no abre Minecraft", 13, MUTED)));
         return scroll(page);
     }
 

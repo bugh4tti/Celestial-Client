@@ -66,7 +66,7 @@ public class InstallerTest {
                 + "\"url\":\"" + base + "v.json\",\"sha1\":\"" + sha(versionBytes) + "\"}]}").get(0);
 
         File root = Files.createTempDirectory("mc").toFile();
-        Installer installer = new Installer(root, base + "assets/");
+        Installer installer = new Installer(root, base + "assets/", base + "fabric/");
         Installer.Plan plan = installer.plan(entry);
         check(plan.javaVersion == 21, "version de Java");
         check(plan.items.size() == 3, "archivos: cliente, biblioteca y recurso");
@@ -92,7 +92,26 @@ public class InstallerTest {
         try { installer.install(plan, progress); } catch (IOException e) { rejected = true; }
         check(rejected && !jar.exists(), "rechaza SHA-1 incorrecto");
 
+        // Fabric: elige el loader estable y obtiene el SHA-1 del repositorio si el perfil no lo trae.
+        FILES.put("/client.jar", "juego".getBytes("UTF-8"));
+        byte[] loaderJar = "loader".getBytes("UTF-8");
+        String mavenPath = "net/fabricmc/fabric-loader/0.2/fabric-loader-0.2.jar";
+        FILES.put("/maven/" + mavenPath, loaderJar);
+        FILES.put("/maven/" + mavenPath + ".sha1", sha(loaderJar).getBytes("UTF-8"));
+        FILES.put("/fabric/1.0", ("[{\"loader\":{\"version\":\"0.3-beta\",\"stable\":false}},"
+                + "{\"loader\":{\"version\":\"0.2\",\"stable\":true}}]").getBytes("UTF-8"));
+        FILES.put("/fabric/1.0/0.2/profile/json", ("{\"libraries\":[{\"name\":\"net.fabricmc:fabric-loader:0.2\","
+                + "\"url\":\"" + base + "maven/\"}]}").getBytes("UTF-8"));
+        Installer.Plan fabric = installer.plan(entry);
+        installer.addFabric(fabric);
+        check(fabric.fabricId.equals("fabric-loader-0.2-1.0"), "loader estable");
+        installer.install(fabric, progress);
+        check(installer.hasFabric("1.0") && !installer.hasFabric("0"), "Fabric instalado");
+        check(new File(root, "libraries/" + mavenPath).length() == 6, "biblioteca de Fabric");
+        check(Installer.pendingBytes(fabric) == 0, "Fabric sin pendientes");
+
         installer.delete("1.0");
+        check(!installer.hasFabric("1.0"), "borra tambien Fabric");
         check(!installer.isInstalled("1.0"), "borrada");
         boolean blocked = false;
         try { installer.delete("../fuera"); } catch (IOException e) { blocked = true; }

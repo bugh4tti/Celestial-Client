@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 ANDROID_JAR=/usr/lib/android-sdk/platforms/android-23/android.jar
-VERSION_NAME=0.3.0
+VERSION_NAME=0.4.0
 VERSION_CODE="${BUILD_NUMBER:-1}"
 
 rm -rf build && mkdir -p build/gen build/classes build/test out
