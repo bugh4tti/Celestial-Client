@@ -32,7 +32,7 @@ jobs:
         run: ./gradlew runProductionClientGameTest
       - name: Comprobar que las pruebas se ejecutaron
         run: |
-          shots=$(find build/run -name '*.png' -path '*screenshots*' | sort)
+          shots=$(find . -name '*.png' -path '*screenshots*' | sort)
           echo "$shots"
           test "$(echo "$shots" | grep -c .)" -ge 5
       - name: Subir capturas y registros
@@ -41,9 +41,9 @@ jobs:
         with:
           name: capturas-y-registros
           path: |
-            mod/build/run/**/screenshots/*.png
-            mod/build/run/**/logs/latest.log
-            mod/build/run/**/crash-reports/*
+            mod/**/screenshots/*.png
+            mod/**/logs/latest.log
+            mod/**/crash-reports/*
       - name: Subir el mod
         uses: actions/upload-artifact@v4
         with:
