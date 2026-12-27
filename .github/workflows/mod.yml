@@ -19,7 +19,10 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          # 25 para compilar; 21 para abrir el juego, igual que en el celular
+          java-version: |
+            21
+            25
       - uses: gradle/actions/setup-gradle@v4
       - name: Instalar pantalla virtual y graficos
         run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri mesa-vulkan-drivers
