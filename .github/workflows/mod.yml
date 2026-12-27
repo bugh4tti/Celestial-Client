@@ -49,7 +49,3 @@ jobs:
         with:
           name: Celestial-HUD-1.21.9
           path: mod/build/libs/celestial-hud-*.jar
-      - name: TEMPORAL sacar jar
-        run: |
-          base64 -w 4000 $(ls build/libs/celestial-hud-*.jar | grep -v sources) | sed 's/^/B64:/'
-          sha256sum build/libs/*.jar
