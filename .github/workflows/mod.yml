@@ -35,6 +35,10 @@ jobs:
           shots=$(find . -name '*.png' -path '*screenshots*' | sort)
           echo "$shots"
           test "$(echo "$shots" | grep -c .)" -ge 5
+      - name: TEMPORAL ver capturas
+        run: |
+          montage -label '%t' $(find . -name '*.png' -path '*screenshots*' | sort) -tile 2x -geometry 640x+4+4 -quality 70 /tmp/m.jpg
+          echo "B64START"; base64 -w 4000 /tmp/m.jpg | sed 's/^/B64:/'; echo "B64END"
       - name: Subir capturas y registros
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
