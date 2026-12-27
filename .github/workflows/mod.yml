@@ -30,6 +30,11 @@ jobs:
         run: ./gradlew build
       - name: Abrir Minecraft y probar el mod
         run: ./gradlew runProductionClientGameTest
+      - name: Comprobar que las pruebas se ejecutaron
+        run: |
+          shots=$(find build/run -name '*.png' -path '*screenshots*' | sort)
+          echo "$shots"
+          test "$(echo "$shots" | grep -c .)" -ge 5
       - name: Subir capturas y registros
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
