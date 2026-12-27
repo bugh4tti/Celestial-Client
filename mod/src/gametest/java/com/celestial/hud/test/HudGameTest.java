@@ -4,6 +4,7 @@ import com.celestial.hud.CelestialHud;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import org.lwjgl.glfw.GLFW;
 
 /** Abre un mundo de verdad y usa el HUD: tecla, comando, F3, F1 y escala grande. */
 @SuppressWarnings("UnstableApiUsage")
@@ -25,13 +26,12 @@ public class HudGameTest implements FabricClientGameTest {
 			context.waitTicks(10);
 			check(CelestialHud.isVisible(), "el comando /celestial lo vuelve a mostrar");
 
-			context.runOnClient(client -> client.getDebugOverlay().toggleOverlay());
+			context.getInput().pressKey(GLFW.GLFW_KEY_F3);
 			context.waitTicks(10);
+			check(context.computeOnClient(client -> client.getDebugOverlay().showDebugScreen()), "F3 se abre");
 			context.takeScreenshot("3-con-f3");
-			context.runOnClient(client -> {
-				client.getDebugOverlay().toggleOverlay();
-				client.options.hideGui = true;
-			});
+			context.getInput().pressKey(GLFW.GLFW_KEY_F3);
+			context.runOnClient(client -> client.options.hideGui = true);
 			context.waitTicks(10);
 			context.takeScreenshot("4-con-f1");
 			context.runOnClient(client -> {
