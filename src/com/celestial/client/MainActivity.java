@@ -64,6 +64,7 @@ public class MainActivity extends Activity {
 
     private Typeface medium, bold;
     private View current, search;
+    private VersionsScreen versionsScreen;
     private LinearLayout results;
     private EditText queryField, versionField;
     private Spinner loaderField;
@@ -100,6 +101,7 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         network.shutdownNow();
         images.shutdown();
+        if (versionsScreen != null) versionsScreen.shutdown();
         super.onDestroy();
     }
 
@@ -113,10 +115,16 @@ public class MainActivity extends Activity {
         TextView second = title("CLIENT", 26, CYAN);
         second.setLetterSpacing(0.35f);
         page.addView(centered(second));
-        page.addView(button("Explorar mods", true, new View.OnClickListener() {
+        page.addView(button("Versiones de Minecraft", true, new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                if (versionsScreen == null) versionsScreen = new VersionsScreen(MainActivity.this);
+                show(versionsScreen.view());
+            }
+        }));
+        page.addView(button("Explorar mods", false, new View.OnClickListener() {
             @Override public void onClick(View v) { openSearch(); }
         }));
-        page.addView(centered(text("Versión 0.2.0 · Todavía no abre Minecraft", 13, MUTED)));
+        page.addView(centered(text("Versión 0.3.0 · Todavía no abre Minecraft", 13, MUTED)));
         return scroll(page);
     }
 
@@ -412,14 +420,14 @@ public class MainActivity extends Activity {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
-    private LinearLayout column() {
+    LinearLayout column() {
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setPadding(dp(18), dp(18), dp(18), dp(18));
         return layout;
     }
 
-    private ScrollView scroll(View content) {
+    ScrollView scroll(View content) {
         ScrollView view = new ScrollView(this);
         view.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{Color.parseColor("#0B2A4D"), NIGHT, Color.parseColor("#060A13")}));
@@ -428,7 +436,7 @@ public class MainActivity extends Activity {
         return view;
     }
 
-    private TextView text(String value, int size, int color) {
+    TextView text(String value, int size, int color) {
         TextView view = new TextView(this);
         view.setText(value);
         view.setTextSize(size);
@@ -438,7 +446,7 @@ public class MainActivity extends Activity {
         return view;
     }
 
-    private TextView title(String value, int size, int color) {
+    TextView title(String value, int size, int color) {
         TextView view = text(value, size, color);
         view.setTypeface(bold);
         return view;
@@ -449,7 +457,7 @@ public class MainActivity extends Activity {
         return view;
     }
 
-    private EditText field(String hint, String value) {
+    EditText field(String hint, String value) {
         EditText view = new EditText(this);
         view.setHint(hint);
         view.setText(value);
@@ -474,7 +482,7 @@ public class MainActivity extends Activity {
         return new RippleDrawable(ColorStateList.valueOf(Color.parseColor("#5570E5FF")), shape(fill, stroke), null);
     }
 
-    private Button button(String label, boolean primary, View.OnClickListener action) {
+    Button button(String label, boolean primary, View.OnClickListener action) {
         Button view = new Button(this);
         view.setText(label);
         view.setAllCaps(false);
@@ -493,14 +501,14 @@ public class MainActivity extends Activity {
         return String.valueOf(number);
     }
 
-    private LinearLayout.LayoutParams spaced() {
+    LinearLayout.LayoutParams spaced() {
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         params.topMargin = dp(10);
         return params;
     }
 
-    private void toast(String message) {
+    void toast(String message) {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
     }
 }

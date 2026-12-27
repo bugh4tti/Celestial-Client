@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 ANDROID_JAR=/usr/lib/android-sdk/platforms/android-23/android.jar
-VERSION_NAME=0.2.0
+VERSION_NAME=0.3.0
 VERSION_CODE="${BUILD_NUMBER:-1}"
 
 rm -rf build && mkdir -p build/gen build/classes build/test out
@@ -19,8 +19,10 @@ javac --release 8 -encoding UTF-8 -cp "$ANDROID_JAR" -d build/classes \
 
 # Pruebas de la logica de Modrinth
 javac --release 8 -encoding UTF-8 -cp /usr/share/java/json-android.jar -d build/test \
-  src/com/celestial/client/Modrinth.java test/ModrinthTest.java
+  src/com/celestial/client/Modrinth.java src/com/celestial/client/Installer.java \
+  test/ModrinthTest.java test/InstallerTest.java
 java -cp build/test:/usr/share/java/json-android.jar com.celestial.client.ModrinthTest
+java -cp build/test:/usr/share/java/json-android.jar com.celestial.client.InstallerTest
 
 dalvik-exchange --dex --min-sdk-version=26 --output=build/classes.dex build/classes
 (cd build && zip -q base.apk classes.dex)

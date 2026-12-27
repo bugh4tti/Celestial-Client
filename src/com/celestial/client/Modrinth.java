@@ -17,7 +17,7 @@ import java.util.List;
 /** Cliente minimo de la API oficial v2 de Modrinth. */
 final class Modrinth {
     static final String BASE = "https://api.modrinth.com/v2";
-    static final String USER_AGENT = "Celestial-Client/0.2.0 (Android)";
+    static final String USER_AGENT = "Celestial-Client/0.3.0 (Android)";
 
     static final class Project {
         String id, title, description, iconUrl;

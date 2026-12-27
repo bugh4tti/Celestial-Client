@@ -9,7 +9,7 @@
 
 1. Investigacion (hecha).
 2. App propia con Modrinth (0.1.0).
-3. Descarga de versiones de Minecraft. Pasar la compilacion a Gradle.
+3. Descarga de versiones de Minecraft (0.3.0). Gradle queda para cuando entre el motor.
 4. Inicio de sesion.
 5. Motor: abrir el juego.
 6. Controles tactiles e importador.

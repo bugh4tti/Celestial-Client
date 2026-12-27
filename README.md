@@ -2,7 +2,7 @@
 
 Launcher propio de Minecraft Java para Android, en desarrollo.
 
-**0.2.0:** mods de Modrinth con imagenes, recomendados para Fabric, version recomendada, dependencias por nombre y descarga a Descargas. Todavia no abre Minecraft.
+**0.3.0:** descarga versiones oficiales de Minecraft con verificacion SHA-1. mods de Modrinth con imagenes, recomendados para Fabric, version recomendada, dependencias por nombre y descarga a Descargas. Todavia no abre Minecraft.
 
 | Ruta | Contenido |
 |---|---|
