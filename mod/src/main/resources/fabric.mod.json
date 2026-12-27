@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "celestialhud",
+  "version": "${version}",
+  "name": "Celestial HUD",
+  "description": "HUD celeste de Celestial Client: FPS, coordenadas y direccion.",
+  "authors": ["bugh4tti"],
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.celestial.hud.CelestialHud"]
+  },
+  "depends": {
+    "fabricloader": ">=0.17.2",
+    "minecraft": "1.21.9",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

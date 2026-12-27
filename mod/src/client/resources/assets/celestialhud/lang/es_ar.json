@@ -1,0 +1,11 @@
+{
+  "key.category.celestialhud.main": "Celestial",
+  "key.celestialhud.toggle": "Mostrar/ocultar HUD Celestial",
+  "hud.celestialhud.facing": "Mirando",
+  "hud.celestialhud.north": "Norte",
+  "hud.celestialhud.south": "Sur",
+  "hud.celestialhud.east": "Este",
+  "hud.celestialhud.west": "Oeste",
+  "message.celestialhud.on": "HUD Celestial activado",
+  "message.celestialhud.off": "HUD Celestial desactivado"
+}
