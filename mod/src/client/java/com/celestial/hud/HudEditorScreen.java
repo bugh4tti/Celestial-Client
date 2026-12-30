@@ -50,8 +50,15 @@ public class HudEditorScreen extends Screen {
 			HudRenderer.Bounds b = HudRenderer.render(graphics, block, true);
 			if (b != null) {
 				bounds.put(block, b);
-				graphics.renderOutline(b.x() - 1, b.y() - 1, b.width() + 2, b.height() + 2,
-						Theme.accent(CelestialHud.config()));
+				int color = Theme.accent(CelestialHud.config());
+				int left = b.x() - 1;
+				int top = b.y() - 1;
+				int right = b.x() + b.width() + 1;
+				int bottom = b.y() + b.height() + 1;
+				graphics.fill(left, top, right, top + 1, color);
+				graphics.fill(left, bottom - 1, right, bottom, color);
+				graphics.fill(left, top, left + 1, bottom, color);
+				graphics.fill(right - 1, top, right, bottom, color);
 			}
 		}
 	}
