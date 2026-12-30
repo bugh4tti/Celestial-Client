@@ -35,12 +35,6 @@ jobs:
           shots=$(find . -name '*.png' -path '*screenshots*' | sort)
           echo "$shots"
           test "$(echo "$shots" | grep -c .)" -ge 10
-      - name: TEMPORAL ver capturas y sacar jar
-        if: ${{ !cancelled() }}
-        run: |
-          sudo apt-get install -y imagemagick fonts-dejavu-core >/dev/null
-          montage -label '%t' $(find . -name '*.png' -path '*screenshots*' | sort) -tile 2x -geometry 640x+4+4 -quality 65 /tmp/m.jpg && base64 -w 4000 /tmp/m.jpg | sed 's/^/IMG:/'
-          for f in build/libs/celestial-hud-*.jar; do case "$f" in *sources*) ;; *) base64 -w 4000 "$f" | sed 's/^/JAR:/'; sha256sum "$f";; esac; done
       - name: Subir capturas y registros
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
