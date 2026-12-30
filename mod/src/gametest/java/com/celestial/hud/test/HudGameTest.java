@@ -37,12 +37,14 @@ public class HudGameTest implements FabricClientGameTest {
 			world.getServer().runCommand("item replace entity @p armor.head with diamond_helmet");
 			world.getServer().runCommand("item replace entity @p armor.chest with iron_chestplate");
 			world.getServer().runCommand("effect give @p speed 120 1");
-			world.getServer().runCommand("summon pig ~ ~ ~3");
+			world.getServer().runCommand("execute at @p run summon pig ~ ~ ~5 {NoAI:1b}");
 			context.waitTicks(40);
 			context.runOnClient(client -> {
 				ClickCounter.LEFT.click();
 				ClickCounter.RIGHT.click();
 			});
+			context.runOnClient(client -> client.getToastManager().clear());
+			context.waitTicks(2);
 			context.takeScreenshot("05-hud");
 
 			context.getInput().pressKey(CelestialHud.toggleKey());
@@ -91,7 +93,8 @@ public class HudGameTest implements FabricClientGameTest {
 			context.runOnClient(client -> client.player.connection.sendCommand("celestial"));
 			context.setScreen(() -> null);
 			context.waitTicks(10);
-			context.takeScreenshot("10-hud-movido");
+			context.takeScreenshot("10-comando-abre-menu");
+			check(context.computeOnClient(client -> client.screen instanceof CelestialScreen), "/celestial abre el menú");
 
 			// El botón de configuración que usa Mod Menu
 			context.setScreen(() -> FabricLoader.getInstance()
