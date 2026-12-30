@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "com.celestial.hud.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["GameRendererMixin", "KeyMappingMixin", "LogoRendererMixin", "ScreenMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

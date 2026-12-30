@@ -4,6 +4,11 @@ plugins {
 
 version = "${project.version}+${project.minecraft_version}"
 
+repositories {
+	maven { url = 'https://maven.terraformersmc.com/releases/' }
+	maven { url = 'https://maven.nucleoid.xyz/' } // dependencia de Mod Menu
+}
+
 loom {
 	splitEnvironmentSourceSets()
 
@@ -31,6 +36,9 @@ dependencies {
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 	productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+	// En las pruebas el juego abre con Mod Menu instalado
+	productionRuntimeMods "com.terraformersmc:modmenu:${project.modmenu_version}"
 	gametestImplementation sourceSets.client.output
 }
 

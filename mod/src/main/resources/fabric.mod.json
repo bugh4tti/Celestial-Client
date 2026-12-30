@@ -3,16 +3,30 @@
   "id": "celestialhud",
   "version": "${version}",
   "name": "Celestial HUD",
-  "description": "HUD celeste de Celestial Client: FPS, coordenadas y direccion.",
-  "authors": ["bugh4tti"],
+  "description": "Celestial Client: HUD editable, zoom, teclas, armadura, pociones y menús celestes.",
+  "authors": [
+    "bugh4tti"
+  ],
   "environment": "client",
   "entrypoints": {
-    "client": ["com.celestial.hud.CelestialHud"]
+    "client": [
+      "com.celestial.hud.CelestialHud"
+    ],
+    "modmenu": [
+      "com.celestial.hud.ModMenuIntegration"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.17.2",
     "minecraft": "1.21.9",
     "java": ">=21",
     "fabric-api": "*"
+  },
+  "mixins": [
+    "celestialhud.mixins.json"
+  ],
+  "icon": "assets/celestialhud/icon.png",
+  "suggests": {
+    "modmenu": "*"
   }
 }
